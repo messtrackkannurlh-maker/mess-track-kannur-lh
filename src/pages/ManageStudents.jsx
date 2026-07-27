@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
-import { Search, MoreHorizontal, Users, UserPlus, X, Loader2, Trash2 } from 'lucide-react';
+import { Search, MoreHorizontal, Users, UserPlus, X, Loader2, Trash2, Pencil, Check } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useStudents } from '../context/StudentContext';
 import { useLeaves } from '../context/LeaveContext';
@@ -12,7 +12,7 @@ import { Skeleton } from '../components/ui/skeleton';
 
 export default function ManageStudents() {
     const { user } = useAuth();
-    const { students, loading: studentsLoading, addStudent, removeStudent } = useStudents();
+    const { students, loading: studentsLoading, addStudent, removeStudent, renameStudent } = useStudents();
     const { loading: leavesContextLoading } = useLeaves();
 
     const [dateLeaves, setDateLeaves] = useState([]);
@@ -29,6 +29,12 @@ export default function ManageStudents() {
     const [newStudent, setNewStudent] = useState({ name: '', messNumber: '', phone: '', messType: 'Veg' });
     const [addError, setAddError] = useState('');
     const [isAdding, setIsAdding] = useState(false);
+
+    // Inline rename state
+    const [renamingMessNumber, setRenamingMessNumber] = useState(null);
+    const [renameValue, setRenameValue] = useState('');
+    const [isRenaming, setIsRenaming] = useState(false);
+    const [renameError, setRenameError] = useState('');
 
     const formatDateKey = (date) => date.toISOString().split('T')[0];
 
@@ -102,6 +108,38 @@ export default function ManageStudents() {
                 alert('Failed to remove student: ' + result.error);
             }
         }
+    };
+
+    const startRename = (student) => {
+        setRenamingMessNumber(student.messNumber);
+        setRenameValue(student.name);
+        setRenameError('');
+    };
+
+    const cancelRename = () => {
+        setRenamingMessNumber(null);
+        setRenameValue('');
+        setRenameError('');
+    };
+
+    const commitRename = async () => {
+        if (!renameValue.trim()) {
+            setRenameError('Name cannot be empty.');
+            return;
+        }
+        setIsRenaming(true);
+        const result = await renameStudent(renamingMessNumber, renameValue);
+        setIsRenaming(false);
+        if (result.success) {
+            cancelRename();
+        } else {
+            setRenameError(result.error || 'Failed to rename student.');
+        }
+    };
+
+    const handleRenameKeyDown = (e) => {
+        if (e.key === 'Enter') commitRename();
+        if (e.key === 'Escape') cancelRename();
     };
 
     return (
@@ -189,7 +227,55 @@ export default function ManageStudents() {
                                 {filteredStudents.map((student) => (
                                     <tr key={student.id} className="hover:bg-gray-50/50 transition-colors">
                                         <td className="px-6 py-4 font-medium text-gray-900">{student.messNumber}</td>
-                                        <td className="px-6 py-4 text-gray-700 font-medium">{student.name}</td>
+                                        <td className="px-6 py-4 text-gray-700 font-medium">
+                                            {renamingMessNumber === student.messNumber ? (
+                                                <div className="flex flex-col gap-1">
+                                                    <div className="flex items-center gap-2">
+                                                        <input
+                                                            autoFocus
+                                                            type="text"
+                                                            value={renameValue}
+                                                            onChange={(e) => setRenameValue(e.target.value)}
+                                                            onKeyDown={handleRenameKeyDown}
+                                                            className="px-2 py-1 rounded-md border border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm w-44"
+                                                            disabled={isRenaming}
+                                                        />
+                                                        <button
+                                                            onClick={commitRename}
+                                                            disabled={isRenaming}
+                                                            className="p-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-60 transition-colors"
+                                                            title="Save"
+                                                        >
+                                                            {isRenaming
+                                                                ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                                                : <Check className="w-3.5 h-3.5" />}
+                                                        </button>
+                                                        <button
+                                                            onClick={cancelRename}
+                                                            disabled={isRenaming}
+                                                            className="p-1 rounded-md hover:bg-gray-200 text-gray-500 disabled:opacity-60 transition-colors"
+                                                            title="Cancel"
+                                                        >
+                                                            <X className="w-3.5 h-3.5" />
+                                                        </button>
+                                                    </div>
+                                                    {renameError && (
+                                                        <p className="text-xs text-red-500">{renameError}</p>
+                                                    )}
+                                                </div>
+                                            ) : (
+                                                <div className="flex items-center gap-2 group">
+                                                    <span>{student.name}</span>
+                                                    <button
+                                                        onClick={() => startRename(student)}
+                                                        className="p-1 rounded-md text-gray-300 hover:text-indigo-600 hover:bg-indigo-50 opacity-0 group-hover:opacity-100 transition-all"
+                                                        title="Edit name"
+                                                    >
+                                                        <Pencil className="w-3.5 h-3.5" />
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </td>
                                         <td className="px-6 py-4 text-gray-500">{student.phone}</td>
                                         <td className="px-6 py-4">
                                             <Badge variant="outline" className={student.messType === 'Veg' ? 'text-green-600 border-green-200 bg-green-50' : 'text-red-600 border-red-200 bg-red-50'}>

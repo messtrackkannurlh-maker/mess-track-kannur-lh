@@ -132,12 +132,35 @@ export function StudentProvider({ children }) {
         }
     };
 
+    const renameStudent = async (messNumber, newName) => {
+        if (!user?.hostelId) return { success: false, error: 'No hostel assigned' };
+        const trimmed = newName.trim();
+        if (!trimmed) return { success: false, error: 'Name cannot be empty' };
+
+        try {
+            const { error } = await supabase
+                .from('students')
+                .update({ name: trimmed })
+                .eq('mess_number', messNumber)
+                .eq('hostel_id', user.hostelId);
+
+            if (error) throw error;
+
+            // Force refresh
+            await fetchStudents();
+            return { success: true };
+        } catch (error) {
+            console.error('Error renaming student:', error);
+            return { success: false, error: error.message };
+        }
+    };
+
     const getStudentByMessNumber = (messNumber) => {
         return students.find(s => s.messNumber === messNumber);
     };
 
     return (
-        <StudentContext.Provider value={{ students, loading, addStudent, removeStudent, getStudentByMessNumber }}>
+        <StudentContext.Provider value={{ students, loading, addStudent, removeStudent, renameStudent, getStudentByMessNumber }}>
             {children}
         </StudentContext.Provider>
     );
