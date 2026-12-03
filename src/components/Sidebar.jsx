@@ -3,7 +3,6 @@ import { useAuth } from '../context/AuthContext';
 import {
     LayoutDashboard,
     UtensilsCrossed,
-    Utensils,
     CalendarOff,
     Receipt,
     LogOut,
@@ -14,7 +13,6 @@ import {
 const navItems = [
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/dashboard/menu', label: 'Mess Menu', icon: UtensilsCrossed },
-    { to: '/dashboard/food-count', label: 'Food count', icon: Utensils },
     { to: '/dashboard/leave', label: 'Leave', icon: CalendarOff },
     { to: '/dashboard/bill', label: 'Mess Bill', icon: Receipt },
     { to: '/dashboard/profile', label: 'Profile', icon: User },

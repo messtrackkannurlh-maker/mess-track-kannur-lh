@@ -4,7 +4,6 @@ import Dashboard from './pages/Dashboard';
 import MessMenu from './pages/MessMenu';
 import LeaveSelection from './pages/LeaveSelection';
 import MessBill from './pages/MessBill';
-import FoodCount from './pages/FoodCount';
 import Profile from './pages/Profile';
 import AdminDashboard from './pages/AdminDashboard';
 import ManageMenu from './pages/ManageMenu';
@@ -35,7 +34,6 @@ export default function App() {
             >
                 <Route index element={<Dashboard />} />
                 <Route path="menu" element={<MessMenu />} />
-                <Route path="food-count" element={<FoodCount />} />
                 <Route path="leave" element={<LeaveSelection />} />
                 <Route path="bill" element={<MessBill />} />
                 <Route path="profile" element={<Profile />} />
